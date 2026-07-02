@@ -1,0 +1,4 @@
+COOK name = CHAT("Name: ")
+
+FLEX "Hello"
+FLEX name

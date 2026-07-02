@@ -1,4 +1,5 @@
 from lexer import Lexer, TokenType
+from errors import AuraError
 
 
 
@@ -44,6 +45,23 @@ class BinaryExpression:
         return f"BinaryExpression({self.left} {self.operator} {self.right})"
 
 
+class FunctionCall:
+    def __init__(self, name=None, arguments=None):
+        self.name = name
+        self.arguments = arguments or []
+
+    def __repr__(self):
+        return f"FunctionCall({self.name}, args={self.arguments})"
+
+
+class ChatInput:
+    def __init__(self, prompt=None):
+        self.prompt = prompt
+
+    def __repr__(self):
+        return f"ChatInput(prompt={self.prompt})"
+
+
 class FlexStatement:
     def __init__(self, expression=None):
         self.expression = expression
@@ -80,6 +98,27 @@ class WhileStatement:
 
     def __repr__(self):
         return f"WhileStatement(condition={self.condition}, body={self.body})"
+
+
+class FunctionDeclaration:
+    def __init__(self, name=None, parameters=None, body=None):
+        self.name = name
+        self.parameters = parameters or []
+        self.body = body or []
+
+    def __repr__(self):
+        return (
+            f"FunctionDeclaration({self.name}, "
+            f"params={self.parameters}, body={self.body})"
+        )
+
+
+class ReturnStatement:
+    def __init__(self, expression=None):
+        self.expression = expression
+
+    def __repr__(self):
+        return f"ReturnStatement({self.expression})"
     
 class VariableDeclaration:
     def __init__(self, name=None, value=None):
@@ -109,8 +148,8 @@ class Parser:
         token = self.current_token()
 
         if token.type != expected_type:
-            raise Exception(
-                f"Expected {expected_type}, got {token.type}"
+            raise AuraError(
+                f"FAH: Expected {expected_type}, got {token.type}."
             )
 
         self.position += 1
@@ -149,7 +188,13 @@ class Parser:
         if token_type == TokenType.LOCKIN:
             return self.parse_while_statement()
 
-        raise Exception(f"Unexpected token: {self.current_token()}")
+        if token_type == TokenType.CHEF:
+            return self.parse_function_declaration()
+
+        if token_type == TokenType.SERVE:
+            return self.parse_return_statement()
+
+        raise AuraError(f"FAH: Unexpected token: {self.current_token()}.")
 
     def parse_if_statement(self):
         self.consume(TokenType.BET)
@@ -197,12 +242,41 @@ class Parser:
         self.consume(TokenType.GG)
         return WhileStatement(condition, body)
 
+    def parse_function_declaration(self):
+        self.consume(TokenType.CHEF)
+        name_token = self.consume(TokenType.IDENTIFIER)
+        self.consume(TokenType.LPAREN)
+
+        parameters = []
+        if self.current_token().type != TokenType.RPAREN:
+            parameters.append(
+                self.consume(TokenType.IDENTIFIER).value
+            )
+
+            while self.current_token().type == TokenType.COMMA:
+                self.consume(TokenType.COMMA)
+                parameters.append(
+                    self.consume(TokenType.IDENTIFIER).value
+                )
+
+        self.consume(TokenType.RPAREN)
+        body = self.parse_block_until((
+            TokenType.DONE,
+        ))
+
+        self.consume(TokenType.DONE)
+        return FunctionDeclaration(name_token.value, parameters, body)
+
+    def parse_return_statement(self):
+        self.consume(TokenType.SERVE)
+        return ReturnStatement(self.parse_expression())
+
     def parse_block_until(self, stop_types):
         statements = []
 
         while self.current_token().type not in stop_types:
             if self.current_token().type == TokenType.EOF:
-                raise Exception("Unexpected EOF while parsing block")
+                raise AuraError("FAH: Unexpected EOF while parsing block.")
             statements.append(self.parse_statement())
 
         return statements
@@ -275,11 +349,41 @@ class Parser:
             self.position += 1
             return BooleanLiteral(False)
 
+        if token.type == TokenType.CHAT:
+            return self.parse_chat_input()
+
         if token.type == TokenType.IDENTIFIER:
             self.position += 1
+            if self.current_token().type == TokenType.LPAREN:
+                return self.finish_function_call(token.value)
             return VariableReference(token.value)
 
-        raise Exception(f"Expected expression, got {token.type}")
+        raise AuraError(f"FAH: Expected expression, got {token.type}.")
+
+    def parse_chat_input(self):
+        self.consume(TokenType.CHAT)
+        self.consume(TokenType.LPAREN)
+
+        prompt = None
+        if self.current_token().type != TokenType.RPAREN:
+            prompt = self.parse_expression()
+
+        self.consume(TokenType.RPAREN)
+        return ChatInput(prompt)
+
+    def finish_function_call(self, name):
+        self.consume(TokenType.LPAREN)
+
+        arguments = []
+        if self.current_token().type != TokenType.RPAREN:
+            arguments.append(self.parse_expression())
+
+            while self.current_token().type == TokenType.COMMA:
+                self.consume(TokenType.COMMA)
+                arguments.append(self.parse_expression())
+
+        self.consume(TokenType.RPAREN)
+        return FunctionCall(name, arguments)
 
     def parse(self):
         statements = []

@@ -1,0 +1,6 @@
+COOK x = 1
+
+LOCKIN x <= 5
+FLEX x
+COOK x = x + 1
+GG

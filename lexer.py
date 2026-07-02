@@ -1,4 +1,5 @@
 from enum import Enum
+from errors import AuraError
 class TokenType(Enum):
     COOK = "COOK"
     FLEX = "FLEX"
@@ -8,6 +9,10 @@ class TokenType(Enum):
     LOCKIN = "LOCKIN"
     GG = "GG"
     HOLDUP = "HOLDUP"
+    CHEF = "CHEF"
+    SERVE = "SERVE"
+    DONE = "DONE"
+    CHAT = "CHAT"
 
     TRUE = "W"
     FALSE = "L"
@@ -17,6 +22,9 @@ class TokenType(Enum):
     STRING = "STRING"
 
     ASSIGN = "="
+    LPAREN = "("
+    RPAREN = ")"
+    COMMA = ","
 
     PLUS = "+"
     MINUS = "-"
@@ -52,6 +60,10 @@ KEYWORDS = {
     "LOCKIN": TokenType.LOCKIN,
     "GG": TokenType.GG,
     "HOLDUP": TokenType.HOLDUP,
+    "CHEF": TokenType.CHEF,
+    "SERVE": TokenType.SERVE,
+    "DONE": TokenType.DONE,
+    "CHAT": TokenType.CHAT,
 
     "W": TokenType.TRUE,
     "L": TokenType.FALSE
@@ -101,10 +113,17 @@ class Lexer:
             self.advance()
 
         if self.current_char() != '"':
-            raise ValueError("Unterminated string literal")
+            raise AuraError("FAH: Unterminated string literal.")
 
         self.advance()
         return result
+
+    def skip_comment(self):
+        while (
+            self.current_char() is not None
+            and self.current_char() not in ("\n", "\r")
+        ):
+            self.advance()
         
     def next_token(self):
         self.skip_whitespace()
@@ -116,6 +135,9 @@ class Lexer:
 
         if current.isalpha() or current == "_":
             word = self.read_identifier()
+            if word == "SUS":
+                self.skip_comment()
+                return self.next_token()
             if word in KEYWORDS:
                 return Token(KEYWORDS[word])
             return Token(TokenType.IDENTIFIER, word)
@@ -135,12 +157,24 @@ class Lexer:
                 return Token(TokenType.EQUAL)
             return Token(TokenType.ASSIGN)
 
+        if current == "(":
+            self.advance()
+            return Token(TokenType.LPAREN)
+
+        if current == ")":
+            self.advance()
+            return Token(TokenType.RPAREN)
+
+        if current == ",":
+            self.advance()
+            return Token(TokenType.COMMA)
+
         if current == "!":
             self.advance()
             if self.current_char() == "=":
                 self.advance()
                 return Token(TokenType.NOT_EQUAL)
-            raise ValueError("Illegal character: !")
+            raise AuraError("FAH: Illegal character: !")
 
         if current == ">":
             self.advance()
@@ -172,7 +206,7 @@ class Lexer:
             self.advance()
             return Token(TokenType.DIVIDE)
 
-        raise ValueError(f"Illegal character: {current}")
+        raise AuraError(f"FAH: Illegal character: {current}")
 
 
     def read_number(self):

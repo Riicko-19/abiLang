@@ -1,0 +1,42 @@
+SUS ─────────────────────────────────────────────
+SUS  functions.abi — CHEF / SERVE / DONE examples
+SUS ─────────────────────────────────────────────
+
+SUS A function with no parameters
+CHEF greet()
+    FLEX "Ayy, what's good! Welcome to AbiLang!"
+DONE
+
+SUS A function with one parameter
+CHEF greetUser(name)
+    FLEX "Ayo,"
+    FLEX name
+DONE
+
+SUS A function that returns a value
+CHEF double(n)
+    SERVE n * 2
+DONE
+
+SUS A function that calls another function
+CHEF square(n)
+    SERVE n * n
+DONE
+
+CHEF sumOfSquares(a, b)
+    SERVE square(a) + square(b)
+DONE
+
+SUS ── Run the functions ──
+
+greet()
+
+greetUser("AbiLang")
+
+COOK result = double(21)
+FLEX "double(21) ="
+FLEX result
+
+COOK s = sumOfSquares(3, 4)
+FLEX "sumOfSquares(3, 4) ="
+FLEX s

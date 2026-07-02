@@ -1,0 +1,2 @@
+class AuraError(Exception):
+    pass

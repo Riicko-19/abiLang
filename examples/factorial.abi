@@ -1,0 +1,24 @@
+SUS ─────────────────────────────────────────────
+SUS  factorial.abi — Recursive factorial
+SUS  Demonstrates: functions, recursion,
+SUS  conditionals, and loops all together.
+SUS ─────────────────────────────────────────────
+
+SUS Recursive factorial function
+CHEF factorial(n)
+    BET n <= 1
+        SERVE 1
+    FRFR
+    SERVE n * factorial(n - 1)
+DONE
+
+SUS Print factorial for 1 through 10
+FLEX "Factorials 1 to 10:"
+FLEX "--------------------"
+
+COOK i = 1
+LOCKIN i <= 10
+    COOK result = factorial(i)
+    FLEX result
+    COOK i = i + 1
+GG

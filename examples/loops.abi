@@ -1,0 +1,29 @@
+SUS ─────────────────────────────────────────────
+SUS  loops.abi — LOCKIN / GG loop examples
+SUS ─────────────────────────────────────────────
+
+SUS Count from 1 to 5
+FLEX "Counting up:"
+COOK i = 1
+LOCKIN i <= 5
+    FLEX i
+    COOK i = i + 1
+GG
+
+SUS Count down from 5 to 1
+FLEX "Counting down:"
+COOK j = 5
+LOCKIN j >= 1
+    FLEX j
+    COOK j = j - 1
+GG
+
+SUS Sum 1 + 2 + ... + 10
+COOK total = 0
+COOK k = 1
+LOCKIN k <= 10
+    COOK total = total + k
+    COOK k = k + 1
+GG
+FLEX "Sum 1..10 ="
+FLEX total

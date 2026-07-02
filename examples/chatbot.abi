@@ -1,0 +1,39 @@
+SUS ─────────────────────────────────────────────
+SUS  chatbot.abi — Interactive mini chatbot
+SUS  Demonstrates: CHAT(), variables, loops,
+SUS  and conditionals together.
+SUS ─────────────────────────────────────────────
+
+FLEX "╔════════════════════════════╗"
+FLEX "║   AbiBot — Gen-Z Chatbot   ║"
+FLEX "╚════════════════════════════╝"
+FLEX ""
+
+COOK name = CHAT("What's your name? ")
+FLEX "Ayy,"
+FLEX name
+FLEX "nice to meet you, no cap!"
+FLEX ""
+
+COOK mood = CHAT("How you feeling rn? (good/bad) ")
+FLEX ""
+
+BET mood == "good"
+    FLEX "That's W energy right there!"
+    FLEX "Keep that vibe going, bestie."
+HOLDUP mood == "bad"
+    FLEX "Oof, that's rough. Here's a virtual hug."
+    FLEX "Tomorrow's gonna slap, I promise."
+NAH
+    FLEX "Idk what that means but I see you."
+FRFR
+
+FLEX ""
+COOK age = CHAT("How old are you? ")
+FLEX "Ok so"
+FLEX age
+FLEX "years old — that's actually kinda valid."
+FLEX ""
+FLEX "GG,"
+FLEX name
+FLEX "Thanks for chatting with AbiBot. Peace out! ✌️"

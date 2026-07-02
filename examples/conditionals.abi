@@ -1,0 +1,39 @@
+SUS ─────────────────────────────────────────────
+SUS  conditionals.abi — BET / HOLDUP / NAH / FRFR
+SUS ─────────────────────────────────────────────
+
+SUS Simple true/false branch
+COOK score = 85
+
+BET score >= 90
+    FLEX "Grade: A — no cap, you ate!"
+HOLDUP score >= 75
+    FLEX "Grade: B — solid work fam"
+HOLDUP score >= 60
+    FLEX "Grade: C — you'll cook next time"
+NAH
+    FLEX "Grade: F — that's an L, study up"
+FRFR
+
+SUS Boolean values W (true) and L (false)
+COOK passed = W
+
+BET passed == W
+    FLEX "You passed — bet!"
+NAH
+    FLEX "You failed — no cap that's rough"
+FRFR
+
+SUS Nested conditions
+COOK age = 20
+COOK hasId = W
+
+BET age >= 18
+    BET hasId == W
+        FLEX "Access granted — come thru"
+    NAH
+        FLEX "Got ID? No ID, no entry fam"
+    FRFR
+NAH
+    FLEX "Too young — take the L"
+FRFR
